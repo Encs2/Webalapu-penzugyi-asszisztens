@@ -1,0 +1,1740 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width">
+  <title>SmartFinBank – Client Portal</title>
+  <link rel="stylesheet" href="style.css">
+  <link href="https://cdn.jsdelivr.net/npm/remixicon@3.5.0/fonts/remixicon.css" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/tabler-icons.min.css">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.css">
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined" />
+
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+
+ <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/flatpickr/dist/flatpickr.min.css">
+<script src="https://cdn.jsdelivr.net/npm/flatpickr"></script>
+<script src="https://cdn.jsdelivr.net/npm/flatpickr/dist/l10n/hu.js"></script>
+
+
+</head>
+<body>
+  
+  <div id="mobile-menu-btn">
+  ☰
+</div>
+
+  <div class="sidebar">
+    <div id="darkmode-floating-btn">
+  <i class="ri-moon-line"></i>
+</div>
+
+  <h2 class="brand">SmartBank</h2>
+
+
+  <div class="sidebar-section">
+    <p class="section-title">Main</p>
+    <a href="javascript:showSection('dashboard')"><i class="ri-dashboard-line"></i> Dashboard</a>
+    <a href="javascript:showSection('profile')"><i class="ri-user-line"></i> Profile</a>
+  </div>
+
+  <div class="sidebar-section">
+    <p class="section-title">Finances</p>
+    <a href="javascript:showSection('transactions')"><i class="ri-exchange-dollar-line"></i> Transactions</a>
+    <a href="javascript:showSection('charts')"><i class="ri-bar-chart-line"></i> Charts</a>
+    <a href="javascript:showSection('recommendations')"><i class="ri-star-line"></i> Recommendations</a>
+  </div>
+
+  <div class="sidebar-section bottom">
+    <a href="javascript:logout()" class="logout"><i class="ri-logout-box-r-line"></i> Logout</a>
+  </div>
+</div>
+
+
+
+<div class="main">
+  <div id="chatbot-button" onclick="toggleChatbot()">
+  <span class="material-symbols-outlined">chat</span>
+</div>
+
+
+<div id="chatbot-popup">
+  <div id="chatbot-header">
+    💬 Financial Assistant
+    <span onclick="toggleChatbot()" id="chatbot-close">✖</span>
+  </div>
+
+  <div id="chat-window">
+  <div id="typing-indicator" class="typing-indicator">
+    <span></span><span></span><span></span>
+  </div>
+  <div class="resize-handle handle-right"></div>
+  <div class="resize-handle handle-left"></div>
+  <div class="resize-handle handle-bottom"></div>
+  <div class="resize-handle handle-top"></div>
+
+</div>
+
+
+
+  <div id="chat-input-row">
+    <input type="text" id="chat-input" placeholder="Type your message...">
+    <button onclick="sendMessage()" class="btn">Send</button>
+  </div>
+</div>
+
+
+ 
+  <section id="dashboard" class="page-section">
+    <div class="card">
+      <h3>Welcome!</h3>
+      <p>Current balance:</p>
+      <div class="balance" id="balance">0 HUF</div>
+
+      <div id="monthly-summary-card" class="card" style="text-align:center; padding:25px;">
+        <h3 id="month-title" style="margin-bottom:20px;"></h3>
+
+        <div class="progress-circle">
+          <svg>
+            <circle class="bg"></circle>
+            <circle class="progress"></circle>
+          </svg>
+          <div class="progress-text" id="total-month-expense">0 HUF</div>
+        </div>
+
+        <div style="font-size:16px; margin-bottom:20px;">
+          Average daily spending: <strong id="avg-daily-expense">0 HUF</strong>
+        </div>
+
+        <h4 style="margin-bottom:10px;">What did I spend on this month?</h4>
+        <div id="category-breakdown"></div>
+
+        <div>
+          <button onclick="prevMonth()" class="btn">⬅ Previous month</button>
+          <button onclick="nextMonth()" class="btn" id="tx-next-btn">Next month ➡</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  
+  <section id="profile" class="page-section">
+  <div class="card profile-card">
+
+    <div class="profile-header">
+      <div class="avatar-wrapper">
+        <img id="profile-avatar" src="default-avatar.png" alt="Avatar">
+        <button class="avatar-edit-btn" onclick="document.getElementById('avatar-upload').click()">✎</button>
+        <input type="file" id="avatar-upload" accept="image/*" onchange="uploadAvatar()" hidden>
+      </div>
+
+      <div class="profile-basic">
+        <h2 id="profile-username"></h2>
+        <p id="profile-email"></p>
+      </div>
+    </div>
+
+    <hr>
+
+    <form class="profile-form" onsubmit="updateProfile(event)">
+      <div class="form-group">
+        <label>Full name</label>
+        <input type="text" id="upd-fullname">
+      </div>
+
+      <div class="form-group">
+        <label>Birth date</label>
+        <input type="text" id="upd-birthdate" placeholder="Select date">
+        
+      </div>
+
+      <div class="form-group">
+        <label>Gender</label>
+        <select id="upd-gender">
+          <option value="">Select...</option>
+          <option value="male">Male</option>
+          <option value="female">Female</option>
+          <option value="other">Other</option>
+        </select>
+      </div>
+
+      <div class="form-group">
+        <label>Monthly income (HUF)</label>
+        <input type="number" id="upd-income">
+      </div>
+
+      <div class="form-group">
+  <label>Savings goal</label>
+  <select id="upd-goal">
+    <option value="">Select...</option>
+    <option value="travel">Travel</option>
+    <option value="property">Property</option>
+    <option value="education">Education</option>
+    <option value="emergency_fund">Emergency Fund</option>
+    <option value="retirement">Retirement</option>
+    <option value="general">General</option>
+    <option value="other">Other</option>
+  </select>
+</div>
+
+
+      <button type="submit" class="btn save-btn">Save changes</button>
+    </form>
+
+    <hr>
+
+    <!-- EMAIL-BASED PASSWORD -->
+    <!--<button class="btn danger-btn" onclick="window.location.href='password.html'">Change password</button>-->
+
+</section>
+ 
+
+
+ 
+  <section id="transactions" class="page-section">
+    <div class="card">
+      <h3>Transactions</h3>
+
+      <h3 id="tx-month-label"></h3>
+
+      <div class="month-nav">
+        <button class="btn" onclick="prevMonth()">Previous month</button>
+        <button onclick="nextMonth()" class="btn" id="transactions-next-btn">Next month</button>
+      </div>
+
+      <form onsubmit="createTransaction(event)" class="tx-form">
+
+  <div class="tx-select-wrapper" data-icon="💰">
+    <select id="tx-type" class="tx-select">
+      <option value="income">Income</option>
+      <option value="expense">Expense</option>
+    </select>
+  </div>
+
+  <div class="tx-select-wrapper" data-icon="🏷️">
+    <select id="tx-category" class="tx-select"></select>
+  </div>
+
+  <input id="tx-amount" type="number" class="tx-input" placeholder="Amount">
+
+  <button type="submit" class="btn">Add</button>
+</form>
+
+
+      <div class="tx-filter-wrapper">
+  <div id="tx-filter-btn" class="tx-filter-btn">
+    Filter <span class="arrow">▼</span>
+  </div>
+
+  <div id="tx-filter-menu" class="tx-filter-menu">
+    <div class="filter-item" data-filter="all">All categories</div>
+    <div class="filter-item" data-filter="groceries">Groceries</div>
+    <div class="filter-item" data-filter="home">Home</div>
+    <div class="filter-item" data-filter="travel">Travel</div>
+    <div class="filter-item" data-filter="utilities">Utilities</div>
+    <div class="filter-item" data-filter="transfer">Transfer</div>
+    <div class="filter-item" data-filter="health_beauty">Health & Beauty</div>
+    <div class="filter-item" data-filter="entertainment">Entertainment</div>
+    <div class="filter-item" data-filter="clothing">Clothing</div>
+    <div class="filter-item" data-filter="cash_withdrawal">Cash Withdrawal</div>
+    <div class="filter-item" data-filter="salary">Salary</div>
+    <div class="filter-item" data-filter="other">Other</div>
+  </div>
+</div>
+
+
+      <div id="tx-list" class="tx-list"></div>
+
+    </div>
+  </section>
+  
+   <section id="charts" class="page-section">
+  <div class="card">
+    <h3>Monthly Category Summary</h3>
+    <canvas id="monthly-expenses-line" height="200"></canvas>
+  
+    <h3>Daily Income / Expense Flow</h3>
+    <canvas id="daily-flow-line" height="200"></canvas>
+  
+    <h3>Select Month</h3>
+    <div class="month-nav">
+      <button class="btn" onclick="prevMonth(); renderCharts();">Previous month</button>
+      <span id="charts-month-label"></span>
+      <button class="btn" id="charts-next-btn" onclick="nextMonth(); renderCharts(); updateChartsNextButton();">
+      Next month</button>
+
+    </div>
+  </div>
+  <div id="category-details" class="card" style="display:none; margin-top:20px;">
+  <h3 id="details-title"></h3>
+  <div id="details-list"></div>
+</div>
+
+</section>
+
+ 
+<section id="recommendations" class="page-section">
+  <div class="card saving-card-wrapper">
+  
+  <div id="rec-card" class="offer-card" data-value="">
+    <button id="open-package-modal" class="choose-btn">+</button>
+
+    <h3 id="rec-title">Recommended Savings</h3>
+    <p id="rec-amount"></p>
+    <p id="rec-desc"></p>
+
+    <div class="offer-buttons">
+      <button class="btn-accept" onclick="acceptPackage()">Accept</button>
+      <button class="btn-reject" onclick="sendFeedback(false)">Reject</button>
+    </div>
+   
+
+  </div>
+  
+</div>
+  <h3 class="section-title">My Saving Accounts</h3>
+
+  
+  <div id="accounts-list"></div>
+  
+  
+</section>
+
+
+
+
+    <!--<div id="chatbot" class="card">
+      <h3>💬 Financial Assistant</h3>
+      <div id="chat-window" style="max-height:200px; overflow:auto; border:1px solid #ddd; padding:10px; margin-bottom:10px;"></div>
+      <input type="text" id="chat-input" placeholder="Type your message..." style="width:80%; padding:8px;">
+      <button onclick="sendMessage()" class="btn">Send</button>
+    </div>-->
+  </div>
+<div id="package-modal" class="modal">
+  <div class="modal-content">
+    <span id="close-package-modal" class="close">&times;</span>
+    <h2>Select a Package</h2>
+
+    <div id="package-list">
+      
+    </div>
+  </div>
+</div>
+<div id="goal-modal" class="modal">
+  <div class="modal-content">
+    <span id="close-goal-modal" class="close">&times;</span>
+    <h2>Set your saving goal</h2>
+
+    <input type="number" id="goal-input" placeholder="Enter goal amount (Ft)">
+    <button class="btn" onclick="saveGoalLimit()">Save goal</button>
+  </div>
+</div>
+
+
+
+<script>
+const API_URL = 'http://localhost:8000';
+let authToken = localStorage.getItem('auth_token');
+if(!authToken) {
+  window.location.href = "auth.html"; 
+}
+
+const modal = document.getElementById("package-modal");
+const openBtn = document.getElementById("open-package-modal");
+const closeBtn = document.getElementById("close-package-modal");
+const packageList = document.getElementById("package-list");
+openBtn.onclick = async () => {
+  const packages = await loadAllPackages();
+  renderPackages(packages);
+  modal.style.display = "flex";
+};
+
+closeBtn.onclick = () => {
+  modal.style.display = "none";
+};
+
+window.onclick = (e) => {
+  if (e.target === modal) modal.style.display = "none";
+};
+
+
+const darkBtn = document.getElementById("darkmode-floating-btn");
+
+  darkBtn.onclick = function () {
+    document.body.classList.toggle("dark");
+  };
+
+document.addEventListener("DOMContentLoaded", () => {
+    const mobileBtn = document.getElementById("mobile-menu-btn");
+    const sidebar = document.querySelector(".sidebar");
+
+    mobileBtn.addEventListener("click", () => {
+        sidebar.classList.toggle("open");
+    });
+});
+
+const popup = document.getElementById("chatbot-popup");
+let isResizing = false;
+let currentHandle = null;
+
+document.querySelectorAll(".resize-handle").forEach(handle => {
+  handle.addEventListener("mousedown", e => {
+    isResizing = true;
+    currentHandle = handle;
+    document.body.style.userSelect = "none";
+  });
+});
+
+document.addEventListener("mousemove", e => {
+  if (!isResizing) return;
+
+  const rect = popup.getBoundingClientRect();
+
+  if (currentHandle.classList.contains("handle-right")) {
+    popup.style.width = e.clientX - rect.left + "px";
+  }
+  if (currentHandle.classList.contains("handle-left")) {
+    popup.style.width = rect.right - e.clientX + "px";
+    popup.style.left = e.clientX + "px";
+  }
+  //if (currentHandle.classList.contains("handle-bottom")) {
+    //popup.style.height = e.clientY - rect.top + "px";
+  //}
+ if (currentHandle.classList.contains("handle-top")) {
+    const newHeight = rect.bottom - e.clientY;
+    
+    const minHeight = 200;
+    
+    if (newHeight < minHeight) return;
+
+
+    if (e.clientY < 10) {
+        popup.style.top = "10px";
+        return; 
+    }
+    
+    popup.style.height = newHeight + "px";
+    popup.style.top = e.clientY + "px";
+}
+
+
+});
+
+document.addEventListener("mouseup", () => {
+  isResizing = false;
+  currentHandle = null;
+  document.body.style.userSelect = "auto";
+});
+
+//#region Profile
+async function loadUserInfo() {
+  const res = await fetch(`${API_URL}/users/me`, {
+    method: "GET",
+    headers: { "Authorization": `Bearer ${authToken}` }
+  });
+
+  if (!res.ok) return;
+
+  const user = await res.json();
+
+  const name = user.full_name && user.full_name.trim() !== "" 
+      ? user.full_name 
+      : user.username;
+
+  document.querySelector("#dashboard h3").textContent = `Welcome, ${name}!`;
+
+ 
+  const formattedBalance = user.balance.toLocaleString("hu-HU") + " Ft";
+  document.getElementById("balance").textContent = formattedBalance;
+}
+
+
+async function loadUserProfile() {
+  const res = await fetch(`${API_URL}/users/me`, {
+    headers:{'Authorization':`Bearer ${authToken}`}
+  });
+  if(res.ok) {
+    const user = await res.json();
+    document.getElementById('profile-username').textContent = user.username;
+    document.getElementById('profile-email').textContent = user.email;
+  }
+}
+
+async function updateProfile(e) {
+  e.preventDefault();
+  const data = {
+    full_name: document.getElementById('upd-fullname').value || null,
+    birth_date: document.getElementById('upd-birthdate').value ? new Date(document.getElementById('upd-birthdate').value).toISOString() : null,
+    gender: document.getElementById('upd-gender').value || null,
+    monthly_income: document.getElementById('upd-income').value ? parseFloat(document.getElementById('upd-income').value) : null,
+    savings_goal: document.getElementById('upd-goal').value || null
+  };
+  const res = await fetch(`${API_URL}/users/me`, {
+    method:'PUT',
+    headers:{'Content-Type':'application/json','Authorization':`Bearer ${authToken}`},
+    body: JSON.stringify(data)
+  });
+  if(res.ok) { alert("Profile updated!"); }
+}
+
+async function uploadAvatar() {
+  const file = document.getElementById("avatar-upload").files[0];
+  if (!file) return;
+
+  
+  const previewUrl = URL.createObjectURL(file);
+  document.getElementById("profile-avatar").src = previewUrl;
+
+  const formData = new FormData();
+  formData.append("avatar", file); 
+
+  const res = await fetch(`${API_URL}/users/me/avatar`, {
+    method: "POST",
+    headers: { "Authorization": `Bearer ${authToken}` },
+    body: formData
+  });
+
+  if (res.ok) {
+    const data = await res.json();
+    if (data.avatar_url) {
+      const newUrl = data.avatar_url + "?t=" + Date.now(); 
+      document.getElementById("profile-avatar").src = newUrl;
+    }
+  } else {
+    alert("Error uploading avatar.");
+  }
+}
+function openPasswordModal() {
+  document.getElementById("password-modal").style.display = "flex";
+}
+
+function closePasswordModal() {
+  document.getElementById("password-modal").style.display = "none";
+}
+
+
+
+//#endregion
+function showSection(id) {
+  document.querySelectorAll('.page-section').forEach(sec => {
+    sec.classList.remove('active');
+  });
+
+  const section = document.getElementById(id);
+  section.classList.add('active');
+
+  if (id === "transactions") {
+    updateMonthButtons();
+  }
+
+  if (id === "charts") {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        renderCharts();
+        updateChartsNextButton();
+      });
+    });
+}
+
+}
+
+
+
+//#region chatbot
+function resetChatbotSize() {
+    const popup = document.getElementById("chatbot-popup");
+
+    popup.style.width = "320px";
+    popup.style.height = "420px";
+
+    
+    popup.style.top = "";
+    popup.style.left = "";
+    popup.style.bottom = "100px";
+    popup.style.right = "25px";
+}
+
+
+function toggleChatbot() {
+  const popup = document.getElementById("chatbot-popup");
+  const isOpen = popup.style.display === "flex";
+
+  if (isOpen) {
+    resetChatbotSize();   
+    popup.style.display = "none";
+  } else {
+    popup.style.display = "flex";
+    clearNotification();
+  }
+}
+
+
+
+function showTyping() {
+  document.getElementById("typing-indicator").style.display = "flex";
+}
+
+function hideTyping() {
+  document.getElementById("typing-indicator").style.display = "none";
+}
+function notifyChatbot() {
+  const popup = document.getElementById("chatbot-popup");
+  if (popup.style.display === "none" || popup.style.display === "") {
+    document.getElementById("chatbot-button").classList.add("notify");
+  }
+}
+
+
+function clearNotification() {
+  document.getElementById("chatbot-button").classList.remove("notify");
+}
+
+function formatBotMessage(text) {
+  
+  text = text.trim();
+
+  
+  text = text.replace(/\n\s*\n/g, "</p><p>");
+
+  
+  text = text.replace(/\n/g, "<br>");
+
+  
+  return `<p>${text}</p>`;
+}
+
+//#endregion 
+
+//#region month summary
+function updateProgressCircle(percent) {
+  const circle = document.querySelector(".progress-circle .progress");
+  const max = 472;
+  const offset = max - (max * percent / 100);
+  circle.style.strokeDashoffset = offset;
+}
+
+
+
+const categoryIcons = {
+  "transfer": "ti ti-cash",        
+  "groceries": "ri-shopping-basket-2-fill",       
+  "other": "ri-more-fill",                     
+  "restaurant": "ri-restaurant-fill",           
+  "utilities": "ti ti-receipt-dollar",            
+  "clothing": "ri-shirt-line",                
+  "entertainment": "ti ti-masks-theater",             
+  "donation": "ri-hand-heart-line",             
+  "health_beauty": "ri-heart-pulse-line",       
+  "cash_withdrawal": "bi bi-cash-stack", 
+  "transport": "ri-bus-2-line",                   
+  "home": "ti ti-home",                  
+  "travel": "ri-plane-fill",
+  "salary": "ti ti-wallet"                     
+};
+
+
+async function renderMonthlySummaryCard() {
+  const token = localStorage.getItem("auth_token");
+
+  const res = await fetch("http://localhost:8000/transactions/", {
+    headers: { "Authorization": `Bearer ${token}` }
+  });
+
+  if (!res.ok) return;
+  const txs = await res.json();
+
+  const monthNames = [
+    "January","February","March","April","May","June",
+    "July","August","September","October","November","December"
+  ];
+
+  document.getElementById("month-title").textContent =
+    `Monthly spending – ${monthNames[selectedMonth]} ${selectedYear}`;
+
+  let totalExpense = 0;
+  let daily = {};
+  let categories = {};
+
+  txs.forEach(t => {
+    const d = new Date(t.created_at);
+
+    if (d.getMonth() === selectedMonth && d.getFullYear() === selectedYear) {
+      const day = d.getDate();
+
+      if (!daily[day]) daily[day] = 0;
+      if (!categories[t.category]) categories[t.category] = 0;
+
+      if (t.type === "expense") {
+        daily[day] += t.amount;
+        categories[t.category] += t.amount;
+        totalExpense += t.amount;
+      }
+    }
+  });
+
+  
+  document.getElementById("total-month-expense").textContent =
+    `${totalExpense.toLocaleString("en-US")} HUF`;
+
+  
+  const days = Object.keys(daily).length || 1;
+  const avg = Math.round(totalExpense / days);
+  document.getElementById("avg-daily-expense").textContent =
+    `${avg.toLocaleString("en-US")} HUF`;
+
+  
+  let html = "";
+  for (const [cat, amount] of Object.entries(categories)) {
+
+  const normalized = cat.trim().toLowerCase();
+  const iconClass = categoryIcons[normalized] || "ri-box-3-line";
+
+  html += `
+    <div class="summary-item" style="
+      display:flex; 
+      justify-content:space-between; 
+      align-items:center;
+      padding:8px 0;
+      font-size:16px;
+    ">
+      <div style="display:flex; align-items:center; gap:10px;">
+        <i class="${iconClass}" style="font-size:22px;"></i>
+        <span>${cat}</span>
+      </div>
+      <strong>${amount.toLocaleString("en-US")} HUF</strong>
+    </div>
+  `;
+}
+
+
+  document.getElementById("category-breakdown").innerHTML =
+    html || "<p>No expenses this month.</p>";
+
+  const maxMonthly = 500000;
+  const percent = Math.min((totalExpense / maxMonthly) * 100, 100);
+  updateProgressCircle(percent);
+
+  
+  const monthlyData = Object.entries(categories)
+  .map(([category, amount]) => ({ category, amount }))
+  .sort((a, b) => b.amount - a.amount);
+
+
+renderCategoryBreakdown(monthlyData);
+
+}
+
+
+function renderCategoryBreakdown(monthlyData) {
+  const container = document.getElementById("category-breakdown");
+  container.innerHTML = "";
+  container.className = "category-scroll";
+
+  if (!monthlyData || monthlyData.length === 0) return;
+
+  
+  monthlyData.sort((a, b) => b.amount - a.amount);
+
+  
+  const max = Math.max(...monthlyData.map(x => Number(x.amount)));
+
+  monthlyData.forEach(item => {
+    const height = (item.amount / max) * 150;
+
+    const div = document.createElement("div");
+    div.className = "category-item";
+
+    div.innerHTML = `
+      <div class="category-bar-wrapper">
+        <div class="category-bar" style="height:${height}px"></div>
+      </div>
+      <i class="category-icon ${categoryIcons[item.category]}"></i>
+      <div class="category-amount">${item.amount} Ft</div>
+      <div class="category-name">${item.category.replace("_", " ")}</div>
+    `;
+
+    container.appendChild(div);
+  });
+}
+
+const categoryOptions = [
+  "groceries",
+  "home",
+  "travel",
+  "utilities",
+  "transfer",
+  "health_beauty",
+  "entertainment",
+  "clothing",
+  "other",
+  "cash_withdrawal",
+  "salary"
+];
+function updateTxMonthLabel() {
+  const label = document.getElementById("tx-month-label");
+  const date = new Date(selectedYear, selectedMonth);
+  label.textContent = date.toLocaleDateString("hu-HU", {
+    year: "numeric",
+    month: "long"
+  });
+}
+
+function updateTxNextButton() {
+  const now = new Date();
+  const btn = document.getElementById("tx-next-btn");
+
+  if (selectedYear === now.getFullYear() && selectedMonth === now.getMonth()) {
+    btn.style.opacity = "0.4";
+    btn.style.pointerEvents = "none";
+  } else {
+    btn.style.opacity = "1";
+    btn.style.pointerEvents = "auto";
+  }
+}
+//#endregion
+
+//#region Transaction
+
+
+let lastAnimatedMonth = null;
+
+function animateAmount(element, finalValue) {
+  let start = 0;
+  const duration = 600;
+  const stepTime = 15;
+  const steps = duration / stepTime;
+  const increment = finalValue / steps;
+
+  const isExpense = element.classList.contains("expense");
+  const sign = isExpense ? "-" : "+";
+
+  const interval = setInterval(() => {
+    start += increment;
+    if (start >= finalValue) {
+      start = finalValue;
+      clearInterval(interval);
+    }
+
+    element.textContent = `${sign} ${formatAmount(Math.floor(start))}`;
+  }, stepTime);
+}
+
+function formatAmount(amount) {
+  return amount
+    .toString()
+    .replace(/\B(?=(\d{3})+(?!\d))/g, " ")
+    + " Ft";
+}
+
+function groupTransactionsByDate(transactions) {
+  const groups = {};
+
+  transactions.forEach(t => {
+    const date = new Date(t.created_at).toLocaleDateString("hu-HU");
+    if (!groups[date]) groups[date] = [];
+    groups[date].push(t);
+  });
+
+  return groups;
+}
+
+async function fetchTransactions() {
+  const res = await fetch(`${API_URL}/transactions/`, {
+    headers: { "Authorization": "Bearer " + authToken }
+  });
+
+  const transactions = await res.json();
+  const txList = document.getElementById("tx-list");
+
+  txList.innerHTML = "";
+
+  const filtered = transactions.filter(t => {
+    const d = new Date(t.created_at);
+    return d.getFullYear() === selectedYear && d.getMonth() === selectedMonth;
+  });
+
+  const currentMonthKey = `${selectedYear}-${selectedMonth}`;
+  const isNewMonth = currentMonthKey !== lastAnimatedMonth;
+
+  filtered.sort((a, b) => new Date(b.created_at) - new Date(a.created_at));
+
+  const groups = groupTransactionsByDate(filtered);
+
+  Object.keys(groups).forEach(date => {
+
+    const header = document.createElement("div");
+    header.className = "tx-date-header";
+    header.innerHTML = `
+      <span class="tx-date-text">${date}</span>
+      <span class="tx-arrow"></span>
+    `;
+    txList.appendChild(header);
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "tx-day-wrapper";
+    txList.appendChild(wrapper);
+
+    groups[date].forEach(t => {
+      const icon = categoryIcons[t.category] || "ri-more-fill";
+      const dateStr = new Date(t.created_at).toLocaleDateString("hu-HU");
+      const amountClass = t.type === "expense" ? "expense" : "income";
+      const sign = t.type === "expense" ? "-" : "+";
+
+      wrapper.innerHTML += `
+        <div class="tx-card">
+          <div class="tx-left">
+            <i class="tx-icon ${icon}"></i>
+            <div class="tx-info">
+              <span class="tx-category">${t.category}</span>
+              <span class="tx-date">${dateStr}</span>
+            </div>
+          </div>
+
+          <div class="tx-amount ${amountClass}" data-amount="${Number(t.amount)}">
+            ${sign} ${formatAmount(Number(t.amount))}
+          </div>
+
+
+        </div>
+      `;
+    });
+  });
+
+  updateTxMonthLabel();
+
+ document.querySelectorAll(".tx-date-header").forEach(header => {
+  header.addEventListener("click", () => {
+    const next = header.nextElementSibling;
+    next.classList.toggle("collapsed");
+    header.classList.toggle("collapsed");
+  });
+});
+
+
+if (isNewMonth) {
+  document.querySelectorAll(".tx-amount").forEach(el => {
+    const raw = Number(el.dataset.amount);
+    animateAmount(el, raw);
+  });
+
+  lastAnimatedMonth = currentMonthKey;
+}
+
+}
+
+window.addEventListener("scroll", () => {
+  document.querySelectorAll(".tx-date-header").forEach(header => {
+    const rect = header.getBoundingClientRect();
+    if (rect.top === 0) {
+      header.classList.add("sticky-active");
+    } else {
+      header.classList.remove("sticky-active");
+    }
+  });
+});
+
+
+const filterBtn = document.getElementById("tx-filter-btn");
+const filterMenu = document.getElementById("tx-filter-menu");
+
+filterBtn.addEventListener("click", () => {
+  filterMenu.style.display = filterMenu.style.display === "block" ? "none" : "block";
+});
+
+filterMenu.addEventListener("click", (e) => {
+  if (!e.target.classList.contains("filter-item")) return;
+
+  const filter = e.target.dataset.filter;
+
+  filterMenu.style.display = "none";
+
+  document.querySelectorAll(".tx-card").forEach(card => {
+    const category = card.querySelector(".tx-category").textContent.toLowerCase();
+    card.style.display = (filter === "all" || category === filter) ? "flex" : "none";
+  });
+
+  filterBtn.innerHTML = `${e.target.textContent} <span class="arrow">▼</span>`;
+});
+
+
+async function createTransaction(e) {
+  e.preventDefault();
+  const data = {
+    type: document.getElementById('tx-type').value,
+    category: document.getElementById('tx-category').value,
+    amount: parseFloat(document.getElementById('tx-amount').value)
+  };
+
+  const res = await fetch(`${API_URL}/transactions/`, {
+    method:'POST',
+    headers:{'Content-Type':'application/json','Authorization':`Bearer ${authToken}`},
+    body: JSON.stringify(data)
+  });
+
+  if (res.ok) {
+    await fetchTransactions();
+    window.dispatchEvent(new Event("dataUpdated"));
+  }
+}
+
+//#endregion
+
+//#region Recommendation
+let currentRecIndex = 0;
+
+
+async function loadRecommendation() {
+  const res = await fetch(`${API_URL}/recommendations/`, {
+    method: 'GET',
+    headers: { 'Authorization': `Bearer ${authToken}` }
+  });
+
+  if (!res.ok) return;
+
+  const recs = await res.json();
+  if (!recs || recs.length === 0) return;
+
+  
+  if (currentRecIndex >= recs.length) {
+    currentRecIndex = 0;
+  }
+
+  const rec = recs[currentRecIndex];
+
+  const card = document.getElementById("rec-card");
+  card.dataset.value = rec.name;
+  card.dataset.monthly = rec.monthly;
+
+  document.getElementById("rec-title").textContent = rec.name;
+  document.getElementById("rec-amount").textContent = `${rec.monthly} Ft / hó`;
+  document.getElementById("rec-desc").textContent = rec.description;
+}
+
+
+
+const categoryColors = {
+  travel: "linear-gradient(180deg, #4facfe, #00f2fe)",
+  property: "linear-gradient(180deg, #43e97b, #38f9d7)",
+  emergency: "linear-gradient(180deg, #fa709a, #fee140)",
+  balanced: "linear-gradient(180deg, #a18cd1, #fbc2eb)"
+};
+
+
+
+async function acceptPackage() {
+  const card = document.getElementById('rec-card');
+  const name = card.dataset.value;
+  const monthly = parseInt(card.dataset.monthly);
+
+  if (!name || !monthly) {
+    alert("No recommendation selected.");
+    return;
+  }
+
+  const res = await fetch(`${API_URL}/saving_accounts/`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${authToken}`
+    },
+    body: JSON.stringify({
+      package_name: name,
+      monthly_amount: monthly
+    })
+  });
+
+  const data = await res.json();
+
+  if (data.account) {
+    lastCreatedAccountId = data.account.id;
+    openGoalModal();   
+  }
+
+  await loadSavingAccounts();
+}
+
+
+async function loadSavingAccounts() {
+  const res = await fetch(`${API_URL}/saving_accounts/`, {
+    method: "GET",
+    headers: { "Authorization": `Bearer ${authToken}` }
+  });
+
+const data = await res.json();
+const accounts = data.accounts;
+const reached = data.reached_goals;
+
+if (reached.length > 0) {
+    reached.forEach(id => {
+        showNotification(` Saving goal reached for account #${id}!`);
+    });
+}
+
+
+  const container = document.getElementById("accounts-list");
+  container.innerHTML = "";
+
+  accounts.forEach(acc => {
+
+    const wrapper = document.createElement("div");
+    wrapper.className = "saving-card-container";
+
+    const card = document.createElement("div");
+    card.className = "saving-card";
+
+    if (acc.is_frozen) {
+      card.classList.add("frozen-card");
+    }
+
+    const fakeCardNumber = "**** **** " + String(acc.id).padStart(4, "0");
+
+    card.innerHTML = `
+      <div class="saving-card-left">
+        <div class="saving-category-strip"></div>
+
+        <div class="saving-text">
+          <h4 class="saving-title">${acc.package_name}</h4>
+          <p class="saving-monthly">${acc.monthly_amount} Ft / hó</p>
+          <p class="saving-status ${acc.is_frozen ? "frozen" : "active"}">
+            ${acc.is_frozen ? "Frozen" : "Active"}
+          </p>
+        </div>
+      </div>
+
+
+      <div class="saving-card-number">${fakeCardNumber}</div>
+
+      <div class="saving-card-right">
+    <p class="balance-label">Gyűjtő számla</p>
+    <p class="balance-amount">${acc.balance} Ft</p>
+  </div>
+
+  <p class="saving-goal">
+  Goal: ${acc.goal_limit ? acc.goal_limit.toLocaleString("hu-HU") + " Ft" : "No goal set"}
+</p>
+
+
+  <div class="saving-card-actions">
+  ${acc.is_frozen
+    ? `<button class="unfreeze-btn" onclick="unfreezeAccount(${acc.id})">Unfreeze</button>`
+    : `<button class="freeze-btn" onclick="freezeAccount(${acc.id})">Freeze</button>`
+  }
+  <button class="delete-btn" onclick="deleteSavingAccount(${acc.id})">Delete</button>
+</div>
+    `;
+
+    container.prepend(wrapper);
+    wrapper.appendChild(card);
+  });
+}
+async function deleteSavingAccount(id) {
+  if (!confirm("Are you sure you want to delete this saving account?")) return;
+
+  const res = await fetch(`${API_URL}/saving_accounts/${id}`, {
+    method: "DELETE",
+    headers: {
+      "Authorization": `Bearer ${authToken}`
+    }
+  });
+
+  const data = await res.json();
+  alert(data.message || "Saving account deleted.");
+  loadSavingAccounts();
+}
+
+async function freezeAccount(id) {
+  await fetch(`${API_URL}/saving_accounts/${id}/freeze`, {
+    method: "POST",
+    headers: { "Authorization": `Bearer ${authToken}` }
+  });
+  loadSavingAccounts();
+}
+
+async function unfreezeAccount(id) {
+  await fetch(`${API_URL}/saving_accounts/${id}/unfreeze`, {
+    method: "POST",
+    headers: { "Authorization": `Bearer ${authToken}` }
+  });
+  loadSavingAccounts();
+}
+
+async function sendFeedback(accepted) {
+  const card = document.getElementById('rec-card');
+  const recValue = card.dataset.value;
+
+  const res = await fetch(`${API_URL}/recommendations/feedback`, {
+    method:'POST',
+    headers:{
+      'Content-Type':'application/json',
+      'Authorization':`Bearer ${authToken}`
+    },
+    body: JSON.stringify({
+      recommendation: recValue,
+      accepted: accepted
+    })
+  });
+
+  const data = await res.json();
+  alert(data.message || "Feedback sent.");
+
+  if (!accepted) {
+    currentRecIndex++;
+    loadRecommendation();
+  }
+}
+
+async function loadAllPackages() {
+  const res = await fetch(`${API_URL}/recommendations/all`, {
+    method: "GET",
+    headers: { "Authorization": `Bearer ${authToken}` }
+  });
+
+  return await res.json();
+}
+
+function renderPackages(packages) {
+  packageList.innerHTML = "";
+
+  packages.forEach(pkg => {
+    const div = document.createElement("div");
+    div.classList.add("offer-card");
+    div.style.marginBottom = "15px";
+
+    div.innerHTML = `
+      <h3>${pkg.name}</h3>
+      <p>${pkg.monthly} Ft / hó</p>
+      <p>${pkg.description}</p>
+      <button class="btn-accept" onclick="selectPackage('${pkg.name}', ${pkg.monthly})">Select</button>
+    `;
+
+    packageList.appendChild(div);
+  });
+}
+let lastCreatedAccountId = null;
+async function selectPackage(name, monthly) {
+  const res = await fetch(`${API_URL}/saving_accounts/`, {
+    method: "POST",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${authToken}`
+    },
+    body: JSON.stringify({
+      package_name: name,
+      monthly_amount: monthly
+    })
+  });
+
+  const data = await res.json();
+
+  if (data.account) {
+    lastCreatedAccountId = data.account.id;   
+    openGoalModal();                         
+  }
+
+  modal.style.display = "none";
+  loadSavingAccounts();
+}
+function openGoalModal(currentGoal = null) {
+  const modal = document.getElementById("goal-modal");
+  const input = document.getElementById("goal-input");
+
+  modal.style.display = "block";
+  input.value = currentGoal ? currentGoal : "";
+}
+
+
+document.getElementById("close-goal-modal").onclick = function() {
+  document.getElementById("goal-modal").style.display = "none";
+};
+
+async function saveGoalLimit() {
+  const value = document.getElementById("goal-input").value;
+
+  if (!lastCreatedAccountId) {
+    alert("Error: no account found.");
+    return;
+  }
+
+  const res = await fetch(`${API_URL}/saving_accounts/${lastCreatedAccountId}/goal_limit`, {
+    method: "PATCH",
+    headers: {
+      "Content-Type": "application/json",
+      "Authorization": `Bearer ${authToken}`
+    },
+    body: JSON.stringify({
+      goal_limit: value ? parseInt(value) : null
+    })
+  });
+
+  const data = await res.json();
+  alert(data.message || "Goal saved.");
+
+  document.getElementById("goal-modal").style.display = "none";
+  loadSavingAccounts();
+}
+
+async function updateGoalLimit(id) {
+    const value = document.getElementById(`goal-limit-input-${id}`).value;
+
+    const res = await fetch(`${API_URL}/saving_accounts/${id}/goal_limit`, {
+        method: "PATCH",
+        headers: {
+            "Content-Type": "application/json",
+            "Authorization": `Bearer ${authToken}`
+        },
+        body: JSON.stringify({
+            goal_limit: value ? parseInt(value) : null
+        })
+    });
+
+    const data = await res.json();
+    alert(data.message);
+}
+function showNotification(msg) {
+    const box = document.createElement("div");
+    box.className = "notification";
+    box.textContent = msg;
+    document.body.appendChild(box);
+
+    setTimeout(() => box.remove(), 4000);
+}
+
+//#endregion
+
+//#region Summary
+async function loadSummary() {
+  const res = await fetch(`${API_URL}/transactions/summary`, {
+    headers:{'Authorization':`Bearer ${authToken}`}
+  });
+  if(res.ok) {
+    const result = await res.json();
+    document.getElementById('balance').textContent = Number(result.balance).toLocaleString("hu-HU") + " HUF";
+
+  }
+}
+async function loadMonthlySummary() {
+  const token = localStorage.getItem("auth_token");
+
+  const res = await fetch("http://localhost:8000/transactions/monthly-summary", {
+    headers: {
+      "Authorization": `Bearer ${token}`
+    }
+  });
+
+  const data = await res.json();
+  console.log("Monthly summary:", data);
+
+  const container = document.getElementById("monthly-summary");
+
+  if (!data.summary || Object.keys(data.summary).length === 0) {
+    container.innerHTML = "<p>No expenses recorded this month.</p>";
+    return;
+  }
+
+  let html = "";
+  for (const [category, total] of Object.entries(data.summary)) {
+    html += `
+      <div class="summary-item">
+        <span>${category}</span>
+        <strong>${total} HUF</strong>
+      </div>
+    `;
+  }
+
+  container.innerHTML = html;
+}
+//#endregion
+
+//#region Message
+
+async function sendMessage() {
+  const input = document.getElementById("chat-input");
+  const text = input.value.trim();
+  if (!text) return;
+
+  addMessage(text, "user");
+  input.value = "";
+
+  showTyping();
+
+  const response = await fetch(`${API_URL}/chatbot/message`, {
+  method: "POST",
+  headers: {
+    "Content-Type": "application/json",
+    "Authorization": "Bearer " + authToken
+  },
+  body: JSON.stringify({ message: text })
+});
+
+console.log("STATUS:", response.status);
+
+const raw = await response.text();
+console.log("RAW RESPONSE:", raw);
+
+if (response.ok) {
+  const data = JSON.parse(raw);
+  addMessage(data.reply, "bot");
+} else {
+  addMessage("Backend error: " + raw, "bot");
+}
+
+  hideTyping();
+
+  if (response.ok) {
+    const data = await response.json();
+    addMessage(data.reply, "bot");
+    notifyChatbot();
+    window.dispatchEvent(new Event("dataUpdated"));
+  } else {
+    addMessage("Error while fetching response.", "bot");
+  }
+}
+
+
+function addMessage(text, sender) {
+  const chat = document.getElementById("chat-window");
+  const div = document.createElement("div");
+  div.classList.add("chat-message");
+  div.classList.add(sender === "user" ? "chat-user" : "chat-bot");
+  div.innerHTML = text.replace(/\n/g, "<br>");
+
+
+  const typing = document.getElementById("typing-indicator");
+  chat.insertBefore(div, typing); 
+
+  chat.scrollTop = chat.scrollHeight;
+}
+
+//#endregion
+
+//#region Charts
+let monthlyExpensesLine = null;
+let dailyFlowLine = null;
+
+function renderCharts() {
+  updateChartsMonthLabel();
+  renderMonthlyExpensesLine();
+  renderDailyFlowLine();
+}
+
+function updateChartsNextButton() {
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const currentMonth = now.getMonth();
+
+  const nextBtn = document.getElementById("charts-next-btn");
+  if (!nextBtn) return;
+
+ if (selectedYear === currentYear && selectedMonth === currentMonth) {
+  nextBtn.classList.add("disabled");
+} else {
+  nextBtn.classList.remove("disabled");
+}
+
+}
+
+
+
+function updateChartsMonthLabel() {
+  const months = [
+    "January", "February", "March", "April", "May", "June",
+    "July", "August", "September", "October", "November", "December"
+  ];
+  document.getElementById("charts-month-label").innerText =
+    `${months[selectedMonth]} ${selectedYear}`;
+}
+
+async function renderMonthlyExpensesLine() {
+  const token = localStorage.getItem("auth_token");
+  const res = await fetch("http://localhost:8000/transactions/", {
+    headers: { "Authorization": `Bearer ${token}` }
+  });
+
+  if (!res.ok) return;
+  const txs = await res.json();
+
+  const summary = {};
+
+  txs.forEach(t => {
+    const d = new Date(t.created_at);
+
+    if (d.getMonth() === selectedMonth && d.getFullYear() === selectedYear) {
+      if (t.type === "expense") {
+        if (!summary[t.category]) summary[t.category] = 0;
+        summary[t.category] += t.amount;
+      }
+    }
+  });
+
+  const labels = Object.keys(summary);
+  const values = Object.values(summary);
+
+  const ctx = document.getElementById("monthly-expenses-line").getContext("2d");
+
+  if (monthlyExpensesLine) monthlyExpensesLine.destroy();
+
+  monthlyExpensesLine = new Chart(ctx, {
+    type: "line",
+    data: {
+      labels,
+      datasets: [{
+        label: "Expenses",
+        data: values,
+        borderColor: "rgba(255, 99, 132, 0.9)",
+        backgroundColor: "rgba(255, 99, 132, 0.12)",
+        borderWidth: 3,
+        tension: 0.4,
+        fill: true,
+        pointRadius: 3,
+        pointHoverRadius: 5
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false } },
+        y: {
+          beginAtZero: true,
+          ticks: { callback: v => v.toLocaleString() + " Ft" },
+          grid: { color: "rgba(0,0,0,0.05)" }
+        }
+      }
+    }
+  });
+}
+
+async function renderDailyFlowLine() {
+  const token = localStorage.getItem("auth_token");
+
+  const res = await fetch("http://localhost:8000/transactions/", {
+    headers: { "Authorization": `Bearer ${token}` }
+  });
+
+  if (!res.ok) return;
+  const txs = await res.json();
+
+  txs.sort((a, b) => new Date(a.created_at) - new Date(b.created_at));
+
+  let balance = 0;
+  const dailyBalance = {};
+
+  txs.forEach(t => {
+    const d = new Date(t.created_at);
+
+    if (d.getMonth() === selectedMonth && d.getFullYear() === selectedYear) {
+      const day = d.getDate();
+
+      if (t.type === "income") balance += t.amount;
+      else if (t.type === "expense") balance -= t.amount;
+
+      dailyBalance[day] = balance;
+    }
+  });
+
+  const labels = Object.keys(dailyBalance).sort((a, b) => a - b);
+  const values = labels.map(d => dailyBalance[d]);
+
+  const ctx = document.getElementById("daily-flow-line").getContext("2d");
+
+  if (dailyFlowLine) dailyFlowLine.destroy();
+
+  dailyFlowLine = new Chart(ctx, {
+    type: "line",
+    data: {
+      labels: labels,
+      datasets: [{
+        label: "Account balance (HUF)",
+        data: values,
+        borderColor: "rgba(0, 123, 255, 0.9)",
+        backgroundColor: "rgba(0, 123, 255, 0.12)",
+        borderWidth: 3,
+        tension: 0.4,
+        fill: true,
+        pointRadius: 3,
+        pointHoverRadius: 5
+      }]
+    },
+    options: {
+      responsive: true,
+      maintainAspectRatio: false,
+      plugins: { legend: { display: false } },
+      scales: {
+        x: { grid: { display: false } },
+        y: {
+          ticks: { callback: v => v.toLocaleString() + " Ft" },
+          grid: { color: "rgba(0,0,0,0.05)" }
+        }
+      }
+    }
+  });
+}
+
+function showSection(id) {
+  document.querySelectorAll('.page-section').forEach(sec => {
+    sec.classList.remove('active');
+  });
+
+  document.getElementById(id).classList.add('active');
+
+  if (id === "transactions") {
+    updateMonthButtons();
+  }
+
+  if (id === "charts") {
+    requestAnimationFrame(() => {
+      requestAnimationFrame(() => {
+        renderCharts();
+        updateChartsNextButton();
+      });
+    });
+  }
+}
+
+//#endregion
+
+//#region Month navigation
+function prevMonth() {
+  selectedMonth--;
+  if (selectedMonth < 0) {
+    selectedMonth = 11;
+    selectedYear--;
+  }
+  renderMonthlySummaryCard();
+  renderDailyFlowLine();
+  fetchTransactions();
+  updateMonthButtons();
+  updateTxNextButton();
+  updateTxMonthLabel();
+  updateChartsMonthLabel();
+  updateChartsNextButton();
+}
+
+function nextMonth() {
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const currentMonth = now.getMonth();
+
+  
+  if (selectedYear === currentYear && selectedMonth === currentMonth) {
+    return;
+  }
+
+  selectedMonth++;
+  if (selectedMonth > 11) {
+    selectedMonth = 0;
+    selectedYear++;
+  }
+
+  renderMonthlySummaryCard();
+  renderDailyFlowLine();
+  fetchTransactions();
+  updateMonthButtons();
+  updateTxNextButton();
+  updateTxMonthLabel();
+  updateChartsMonthLabel();
+  updateChartsNextButton();
+}
+
+function updateMonthButtons() {
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const currentMonth = now.getMonth();
+
+  const nextBtn = document.getElementById("transactions-next-btn");
+
+  if (selectedYear === currentYear && selectedMonth === currentMonth) {
+    nextBtn.classList.add("disabled");
+  } else {
+    nextBtn.classList.remove("disabled");
+  }
+}
+
+
+//#endregion 
+
+function logout() {
+  localStorage.removeItem('auth_token');
+  window.location.href = "auth.html"; 
+}
+
+window.onload = () => {
+  showSection('dashboard');
+  const now = new Date();
+  selectedYear = now.getFullYear();
+  selectedMonth = now.getMonth();
+
+  
+  loadUserInfo();
+  loadUserProfile();
+  fetchTransactions();
+  loadRecommendation();
+  
+  renderMonthlySummaryCard();
+  renderMonthlyExpensesLine();
+  renderDailyFlowLine();
+  updateMonthButtons();
+  updateTxMonthLabel();
+  updateTxNextButton();
+  loadRecommendation();
+  loadSavingAccounts();
+  
+
+  
+  const catSelect = document.getElementById("tx-category");
+  catSelect.innerHTML = categoryOptions
+  .map(c => `<option value="${c}">${c.replace("_", " ")}</option>`)
+  .join("");
+
+
+};
+window.addEventListener("dataUpdated", () => {
+  fetchTransactions();
+  loadSummary();
+  loadMonthlySummary();
+  renderMonthlySummaryCard();
+  renderMonthlyExpensesLine();
+  renderDailyFlowLine();
+  updateTxMonthLabel();
+  updateTxNextButton();
+
+
+});
+
+
+document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) {
+        fetchTransactions();
+        loadSummary();
+        loadMonthlySummary();
+        renderMonthlySummaryCard();
+        renderMonthlyExpensesLine();
+        renderDailyFlowLine();
+        updateTxMonthLabel();
+        updateTxNextButton();
+
+
+    }
+});
+
+</script>
+<script>
+  document.addEventListener("DOMContentLoaded", function () {
+    flatpickr("#upd-birthdate", {
+  locale: flatpickr.l10ns.hu,
+  dateFormat: "Y-m-d",
+  altInput: true,
+  altFormat: "Y. m. d.",
+  allowInput: true,
+  static: true,
+  position: "below",
+  appendTo: document.querySelector(".profile-card"),
+  disableMobile: true
+});
+
+  });
+</script>
+
+</body>
+</html>

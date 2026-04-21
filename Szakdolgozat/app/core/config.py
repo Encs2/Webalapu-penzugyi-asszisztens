@@ -1,0 +1,2 @@
+SECRET_KEY = "Kulcs"
+ALGORITHM = "HS256"
